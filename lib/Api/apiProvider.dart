@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:project/Bloc/Response/errorResponse.dart';
 import 'package:project/ModelClass/Contact/getContactModel.dart';
 import 'package:project/ModelClass/Home/getHomeModel.dart';
+import 'package:project/ModelClass/Schemes/getSchemesModel.dart';
+import 'package:project/ModelClass/Schemes/getSchemesModel.dart';
 import 'package:project/Reusable/constant.dart';
 
 
@@ -18,6 +20,35 @@ class ApiProvider {
         connectTimeout: const Duration(milliseconds: 150000),
         receiveTimeout: const Duration(milliseconds: 100000));
     _dio = Dio(options);
+  }
+
+  Future<GetSchemesModel> getSchemesAPI() async {
+    try {
+      var dio = Dio();
+      var response = await dio.request(
+        '${Constants.baseUrl}',
+        options: Options(
+          method: 'GET',
+        ),
+      );
+      if (response.statusCode == 200) {
+        debugPrint("API Response: ${json.encode(response.data)}");
+        GetSchemesModel getSchemesResponse =
+        GetSchemesModel.fromJson(response.data);
+        return getSchemesResponse;
+      } else {
+        debugPrint(
+            "ErrorAPIResponse: ${response.statusCode} - ${response.statusMessage}");
+        return GetSchemesModel()
+          ..errorResponse =
+          ErrorResponse(message: "Error: ${response.statusCode}");
+      }
+    } catch (error) {
+      debugPrint("ErrorCatch: $error");
+      GetSchemesModel getSchemesResponse = GetSchemesModel();
+      getSchemesResponse.errorResponse = handleError(error);
+      return getSchemesResponse;
+    }
   }
 
   /// Contact page API Integration

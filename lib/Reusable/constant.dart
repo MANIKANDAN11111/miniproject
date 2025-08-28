@@ -1,4 +1,4 @@
 ///
 class Constants {
-  static const baseUrl = "https://pauldentalcare.com/api/";
+  static const baseUrl = "http://192.168.102.87:8080/api/schemes";
 }

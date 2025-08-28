@@ -26,3 +26,11 @@ class DemoBloc extends Bloc<DemoEvent, dynamic> {
     });
   }
 }
+
+
+
+class SendUserMessage extends DemoEvent {
+  final String message;
+
+  SendUserMessage(this.message);
+}

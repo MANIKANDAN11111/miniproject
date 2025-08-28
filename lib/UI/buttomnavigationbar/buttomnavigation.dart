@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:project/Reusable/color.dart';
+import 'package:project/UI/Chatbot/chatbot.dart';
 import 'package:project/UI/Home_screen/home_screen.dart';
+// import 'package:project/UI/Profile/profile_screen.dart';
 import 'package:project/UI/contact_screen/contact_screen.dart';
 import 'package:project/UI/schemes_screen/schemes.dart';
 // import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-
-
+import 'package:project/UI/Signup and login/signup.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -22,6 +23,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       isDarkMode: false,
     ),
     SchemesScreen(isDarkMode: false,),
+    Placeholder(),
+    // ChatbotScreen(),
+    Placeholder(),
+    SignupPage(),
   ];
 
   @override

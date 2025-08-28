@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:project/Bloc/demo/demo_bloc.dart';
 import 'package:project/Bloc/demo/demo_bloc.dart'; // Assuming this path is correct for your project
-import 'package:project/Reusable/color.dart'; // Assuming this path is correct for your project
+import 'package:project/Reusable/color.dart';
+import 'package:project/UI/schemes_screen/departwisescreen.dart';
+import 'package:project/UI/schemes_screen/statewisescreen.dart'; // Assuming this path is correct for your project
 
 class SchemesScreen extends StatelessWidget {
   final bool isDarkMode;
@@ -64,24 +66,26 @@ class SchemesScreenViewState extends State<SchemesScreenView> {
               style: TextStyle(fontSize: 18, color: widget.isDarkMode ? Colors.white : Colors.black),
             ),
           ),
-          Center(
-            child: Text(
-              'Content for State Schemes',
-              style: TextStyle(fontSize: 18, color: widget.isDarkMode ? Colors.white : Colors.black),
-            ),
-          ),
+          // Center(
+          //   child: Text(
+          //     'Content for State Schemes',
+          //     style: TextStyle(fontSize: 18, color: widget.isDarkMode ? Colors.white : Colors.black),
+          //   ),
+          // ),
+          StateGridScreen(),
           Center(
             child: Text(
               'Content for Central Schemes',
               style: TextStyle(fontSize: 18, color: widget.isDarkMode ? Colors.white : Colors.black),
             ),
           ),
-          Center(
-            child: Text(
-              'Content for Departmentwise Schemes',
-              style: TextStyle(fontSize: 18, color: widget.isDarkMode ? Colors.white : Colors.black),
-            ),
-          ),
+          // Center(
+          //   child: Text(
+          //     'Content for Departmentwise Schemes',
+          //     style: TextStyle(fontSize: 18, color: widget.isDarkMode ? Colors.white : Colors.black),
+          //   ),
+          // ),
+          Departwisescreen(),
         ],
       );
     }

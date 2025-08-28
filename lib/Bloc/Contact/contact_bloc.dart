@@ -5,6 +5,8 @@ abstract class ContactDentalEvent {}
 
 class ContactDental extends ContactDentalEvent {}
 
+class Schemes extends ContactDentalEvent {}
+
 class HomeDental extends ContactDentalEvent {}
 
 class ContactDentalBloc extends Bloc<ContactDentalEvent, dynamic> {
@@ -17,12 +19,30 @@ class ContactDentalBloc extends Bloc<ContactDentalEvent, dynamic> {
       });
     });
     on<HomeDental>((event, emit) async {
-      await ApiProvider().getHomeAPI().then((value) {
+      await ApiProvider().getSchemesAPI().then((value) {
         emit(value);
       }).catchError((error) {
         emit(error);
       });
     });
+  }
+}
 
+class SchemesBloc extends Bloc<ContactDentalEvent, dynamic> {
+  SchemesBloc() : super(dynamic) {
+    on<Schemes>((event, emit) async {
+      await ApiProvider().getSchemesAPI().then((value) {
+        emit(value);
+      }).catchError((error) {
+        emit(error);
+      });
+    });
+    on<Schemes>((event, emit) async {
+      await ApiProvider().getSchemesAPI().then((value) {
+        emit(value);
+      }).catchError((error) {
+        emit(error);
+      });
+    });
   }
 }
