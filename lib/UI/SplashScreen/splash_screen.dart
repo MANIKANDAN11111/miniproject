@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:project/UI/Signup%20and%20login/login.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:project/Reusable/color.dart';
 import 'package:project/Reusable/image.dart';
@@ -45,7 +46,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
 
   void onSplashFinished() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const DashboardScreen()),
+      MaterialPageRoute(builder: (context) => const LoginPage()),
           (Route<dynamic> route) => false,
     );
   }

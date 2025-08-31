@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import 'package:project/Reusable/color.dart';
-import 'package:project/UI/Signup and login/signup.dart';
+import 'package:project/UI/Signup%20and%20login/signup.dart';
+import 'package:project/UI/Home_screen/home_screen.dart';
+import 'package:project/UI/buttomnavigationbar/buttomnavigation.dart';
+import 'package:project/UI/Profile/profile_screen.dart'; // Import the profile page
 
 class LoginPage extends StatefulWidget {
   const LoginPage({Key? key}) : super(key: key);
@@ -13,6 +17,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  bool _isAdminLogin = false; // State variable for the toggle switch
 
   @override
   void dispose() {
@@ -21,13 +26,73 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _login() {
+  Future<void> _login() async {
     if (_formKey.currentState!.validate()) {
-      // All validations passed. Process the data.
+      final String email = _emailController.text.trim();
+      final String password = _passwordController.text.trim();
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Processing Login...')),
+        const SnackBar(content: Text("Logging in...")),
       );
-      // Here you would typically send data to a server for authentication.
+
+      final Map<String, dynamic> loginData = {
+        "email": email,
+        "password": password,
+      };
+
+      try {
+        final dio = Dio();
+        final response = await dio.post(
+          "https://springbootbackend-uehr.onrender.com/api/users/login",
+          data: loginData,
+          options: Options(headers: {
+            "Content-Type": "application/json",
+          }),
+        );
+
+        if (response.statusCode == 200) {
+          // --- MODIFIED CODE START ---
+          // The response.data is a Map with "user" and "token" keys.
+          // We need to extract just the "user" map to pass to the dashboard.
+          final Map<String, dynamic> responseData = response.data;
+          final Map<String, dynamic> userDetails = responseData['user'];
+          // --- MODIFIED CODE END ---
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Login successful!')),
+          );
+
+          // Navigate to the next screen (e.g., DashboardScreen) and pass the user details
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+                builder: (context) => DashboardScreen(
+                  user: userDetails, // Pass the extracted user details
+                )),
+          );
+        }
+      } on DioException catch (e) {
+        String errorMessage = "Login failed. Please try again.";
+        if (e.response != null) {
+          if (e.response!.statusCode == 404) {
+            errorMessage = "User not found with this email.";
+          } else if (e.response!.statusCode == 401) {
+            // Updated error message to be more specific for 401 status
+            errorMessage = "Incorrect email or password.";
+          } else {
+            errorMessage = "API Error: ${e.response!.data}";
+          }
+        } else {
+          errorMessage = "Network Error: ${e.message}";
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('❌ $errorMessage')),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Unexpected Error: $e')),
+        );
+      }
     }
   }
 
@@ -35,6 +100,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: const Text(
           'Benefit Detection and Awareness',
           style: TextStyle(
@@ -44,102 +110,134 @@ class _LoginPageState extends State<LoginPage> {
             color: Colors.white,
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white,),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
         centerTitle: true,
         backgroundColor: appPrimaryColor,
       ),
-      body: Center( // Center the entire login form
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Card(
-            color: Colors.white, // Set the card background to white
-            elevation: 4.0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10.0),
-            ),
-            child: Padding(
+      body: Stack(
+        children: [
+          // The main content of the page, centered
+          Center(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'LOGIN',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                        color: appPrimaryColor,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
-                    _buildTextFormField(
-                      controller: _emailController,
-                      labelText: 'Email',
-                      keyboardType: TextInputType.emailAddress,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your email';
-                        }
-                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                          return 'Please enter a valid email address';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    _buildTextFormField(
-                      controller: _passwordController,
-                      labelText: 'Password',
-                      obscureText: true,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter a password';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    ElevatedButton(
-                      onPressed: _login,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: appPrimaryColor,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+              child: Card(
+                color: Colors.white,
+                elevation: 4.0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'LOGIN',
+                          style: TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                            color: appPrimaryColor,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                      ),
-                      child: const Text(
-                        'Login',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                        const SizedBox(height: 20),
+                        _buildTextFormField(
+                          controller: _emailController,
+                          labelText: 'Email',
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter your email';
+                            }
+                            if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                              return 'Please enter a valid email address';
+                            }
+                            return null;
+                          },
                         ),
-                      ),
+                        const SizedBox(height: 10),
+                        _buildTextFormField(
+                          controller: _passwordController,
+                          labelText: 'Password',
+                          obscureText: true,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter a password';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        ElevatedButton(
+                          onPressed: _isAdminLogin ? null : _login, // Disable button if admin login is on
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _isAdminLogin ? Colors.grey : appPrimaryColor,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: const Text(
+                            'Login',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => const SignupPage()),
+                            );
+                          },
+                          child: const Text("Don't have an account? Sign up"),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const SignupPage()),
-                        );
-                      },
-                      child: const Text("Don't have an account? Sign up"),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+          // Admin toggle switch at the top-right
+          Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 16.0, right: 16.0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min, // Make row only as wide as its children
+                children: [
+                  const Text("Admin Login"),
+                  Switch(
+                    value: _isAdminLogin,
+                    onChanged: (bool value) {
+                      setState(() {
+                        _isAdminLogin = value;
+                        if (_isAdminLogin) {
+                          // Clear fields if toggling to admin, as the user might be different.
+                          _emailController.clear();
+                          _passwordController.clear();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text(
+                                    "Admin login feature coming soon!")),
+                          );
+                        }
+                      });
+                    },
+                    activeColor: appPrimaryColor,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

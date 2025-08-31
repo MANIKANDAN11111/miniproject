@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:project/Bloc/demo/demo_bloc.dart';
 import 'package:project/Bloc/demo/demo_bloc.dart'; // Assuming this path is correct for your project
 import 'package:project/Reusable/color.dart';
+import 'package:project/UI/schemes_screen/allschemes.dart';
 import 'package:project/UI/schemes_screen/departwisescreen.dart';
 import 'package:project/UI/schemes_screen/statewisescreen.dart'; // Assuming this path is correct for your project
 
@@ -59,13 +60,7 @@ class SchemesScreenViewState extends State<SchemesScreenView> {
       // The content inside TabBarView
       return TabBarView(
         children: [
-          Center(
-            child: Text(
-              'Content for All Schemes',
-              // Text color needs to adapt to the scaffold background, not fixed white
-              style: TextStyle(fontSize: 18, color: widget.isDarkMode ? Colors.white : Colors.black),
-            ),
-          ),
+          AllSchemesScreen(),
           // Center(
           //   child: Text(
           //     'Content for State Schemes',
@@ -75,7 +70,7 @@ class SchemesScreenViewState extends State<SchemesScreenView> {
           StateGridScreen(),
           Center(
             child: Text(
-              'Content for Central Schemes',
+              'Implemented in future',
               style: TextStyle(fontSize: 18, color: widget.isDarkMode ? Colors.white : Colors.black),
             ),
           ),
@@ -122,6 +117,7 @@ class SchemesScreenViewState extends State<SchemesScreenView> {
         // Scaffold background color respects dark mode
         // backgroundColor: scaffoldBackgroundColor,
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           // AppBar background color (uses appPrimaryColor in light mode)
           backgroundColor: appPrimaryColor,
           title: const Text(

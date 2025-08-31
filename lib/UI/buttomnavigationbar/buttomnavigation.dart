@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:project/Reusable/color.dart';
 import 'package:project/UI/Chatbot/chatbot.dart';
 import 'package:project/UI/Home_screen/home_screen.dart';
-// import 'package:project/UI/Profile/profile_screen.dart';
-import 'package:project/UI/contact_screen/contact_screen.dart';
 import 'package:project/UI/schemes_screen/schemes.dart';
-// import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:project/UI/Signup and login/signup.dart';
+import 'package:project/UI/Profile/profile_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  // 1. Add a final variable to store the user data
+  final Map<String, dynamic> user;
+
+  // 2. Update the constructor to require and store the user data
+  const DashboardScreen({super.key, required this.user});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -18,15 +19,14 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = const [
-    HomeScreen(
-      isDarkMode: false,
-    ),
-    SchemesScreen(isDarkMode: false,),
-    Placeholder(),
-    // ChatbotScreen(),
-    Placeholder(),
-    SignupPage(),
+  // 3. Create a list of pages dynamically
+  List<Widget> get _pages => [
+    const HomeScreen(isDarkMode: false),
+    const SchemesScreen(isDarkMode: false),
+    const Placeholder(),
+    const Placeholder(),
+    // 4. Pass the user data to the ProfilePage
+    ProfilePage(user: widget.user),
   ];
 
   @override
@@ -85,8 +85,7 @@ class CustomBottomNavigationBar extends StatelessWidget {
       unselectedFontSize: 12,
       type: BottomNavigationBarType.fixed,
       selectedItemColor: isDarkMode ? Colors.amber : appPrimaryColor,
-      unselectedItemColor:
-          isDarkMode ? Colors.grey[600] : blackColor.withOpacity(0.5),
+      unselectedItemColor: isDarkMode ? Colors.grey[600] : blackColor.withOpacity(0.5),
       backgroundColor: isDarkMode ? Colors.grey[800] : whiteColor,
       onTap: onTap,
       items: navItems,

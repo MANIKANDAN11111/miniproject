@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import 'package:project/Reusable/color.dart';
 import 'package:project/UI/Signup and login/login.dart';
 
@@ -12,14 +13,16 @@ class SignupPage extends StatefulWidget {
 class _SignupPageState extends State<SignupPage> {
   final _formKey = GlobalKey<FormState>();
 
-  // Controllers for text fields
+  // Controllers
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
   final TextEditingController _yearlyIncomeController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+  TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
 
-  // Selected values for dropdowns and radio buttons
+  // Selected values
   String? _selectedGender;
   String? _selectedEducationLevel;
   String? _selectedOccupation;
@@ -28,7 +31,7 @@ class _SignupPageState extends State<SignupPage> {
   String? _selectedCaste;
   String? _selectedDisability;
 
-  // Data for dropdowns
+  // Dropdown data
   final List<String> _educationLevels = [
     'No education',
     'Primary (1-5)',
@@ -51,11 +54,34 @@ class _SignupPageState extends State<SignupPage> {
   ];
 
   final List<String> _states = [
-    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
-    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
-    'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
-    'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
-    'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+    'Andhra Pradesh',
+    'Arunachal Pradesh',
+    'Assam',
+    'Bihar',
+    'Chhattisgarh',
+    'Goa',
+    'Gujarat',
+    'Haryana',
+    'Himachal Pradesh',
+    'Jharkhand',
+    'Karnataka',
+    'Kerala',
+    'Madhya Pradesh',
+    'Maharashtra',
+    'Manipur',
+    'Meghalaya',
+    'Mizoram',
+    'Nagaland',
+    'Odisha',
+    'Punjab',
+    'Rajasthan',
+    'Sikkim',
+    'Tamil Nadu',
+    'Telangana',
+    'Tripura',
+    'Uttar Pradesh',
+    'Uttarakhand',
+    'West Bengal',
   ];
 
   final List<String> _areaTypes = ['Rural', 'Urban'];
@@ -77,16 +103,79 @@ class _SignupPageState extends State<SignupPage> {
     _yearlyIncomeController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _emailController.dispose();
     super.dispose();
   }
 
-  void _register() {
-    if (_formKey.currentState!.validate()) {
-      // All validations passed. Process the data.
+  Future<void> _register() async {
+    if (_formKey.currentState!.validate() &&
+        _selectedGender != null &&
+        _selectedEducationLevel != null &&
+        _selectedOccupation != null &&
+        _selectedState != null &&
+        _selectedAreaType != null &&
+        _selectedDisability != null) {
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Processing Registration...')),
+        const SnackBar(content: Text("Processing Registration...")),
       );
-      // Here you would typically send data to a server.
+
+      final Map<String, dynamic> userData = {
+        "fullName": _fullNameController.text.trim(),
+        "age": int.parse(_ageController.text.trim()),
+        "gender": _selectedGender,
+        "yearlyIncome": int.parse(_yearlyIncomeController.text.trim()),
+        "educationLevel": _selectedEducationLevel,
+        "occupation": _selectedOccupation,
+        "state": _selectedState,
+        "areatype": _selectedAreaType,
+        "caste": _selectedCaste,
+        "disability": _selectedDisability == 'Yes' ? true : false,
+        "password": _passwordController.text.trim(),
+        "email": _emailController.text.trim(),
+      };
+
+      try {
+        final dio = Dio();
+
+        final response = await dio.post(
+          "https://springbootbackend-uehr.onrender.com/api/users",
+          data: userData,
+          options: Options(headers: {
+            "Content-Type": "application/json",
+          }),
+        );
+
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('✅ User registered successfully!')),
+          );
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const LoginPage()),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('❌ Failed: ${response.data}')),
+          );
+        }
+      } on DioException catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '⚠️ API Error [${e.response?.statusCode}]: '
+                  '${e.response?.data ?? e.message}',
+            ),
+          ),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Unexpected Error: $e')),
+        );
+      }
+    } else {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      _formKey.currentState!.validate();
     }
   }
 
@@ -105,14 +194,15 @@ class _SignupPageState extends State<SignupPage> {
         ),
         centerTitle: true,
         backgroundColor: appPrimaryColor,
+        automaticallyImplyLeading: false,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
-        child: Card( // Use a Card widget to create a card-like structure
+        child: Card(
           color: Colors.white,
-          elevation: 4.0, // Adds a shadow for the card effect
+          elevation: 4.0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10.0), // Rounded corners
+            borderRadius: BorderRadius.circular(10.0),
           ),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
@@ -135,9 +225,20 @@ class _SignupPageState extends State<SignupPage> {
                   _buildTextFormField(
                     controller: _fullNameController,
                     labelText: 'Full Name',
+                    validator: (value) =>
+                    value!.isEmpty ? 'Please enter your full name' : null,
+                  ),
+                  const SizedBox(height: 10),
+                  _buildTextFormField(
+                    controller: _emailController,
+                    labelText: 'Email Address',
+                    keyboardType: TextInputType.emailAddress,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your full name';
+                        return 'Please enter your email address';
+                      }
+                      if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                        return 'Please enter a valid email';
                       }
                       return null;
                     },
@@ -180,22 +281,14 @@ class _SignupPageState extends State<SignupPage> {
                     'Education Level',
                     _selectedEducationLevel,
                     _educationLevels,
-                        (value) {
-                      setState(() {
-                        _selectedEducationLevel = value;
-                      });
-                    },
+                        (value) => setState(() => _selectedEducationLevel = value),
                   ),
                   const SizedBox(height: 10),
                   _buildDropdown(
                     'Occupation',
                     _selectedOccupation,
                     _occupations,
-                        (value) {
-                      setState(() {
-                        _selectedOccupation = value;
-                      });
-                    },
+                        (value) => setState(() => _selectedOccupation = value),
                   ),
                   const SizedBox(height: 20),
                   _buildSectionTitle('Location'),
@@ -203,22 +296,14 @@ class _SignupPageState extends State<SignupPage> {
                     'State',
                     _selectedState,
                     _states,
-                        (value) {
-                      setState(() {
-                        _selectedState = value;
-                      });
-                    },
+                        (value) => setState(() => _selectedState = value),
                   ),
                   const SizedBox(height: 10),
                   _buildDropdown(
                     'Area Type',
                     _selectedAreaType,
                     _areaTypes,
-                        (value) {
-                      setState(() {
-                        _selectedAreaType = value;
-                      });
-                    },
+                        (value) => setState(() => _selectedAreaType = value),
                   ),
                   const SizedBox(height: 20),
                   _buildSectionTitle('Others'),
@@ -226,22 +311,14 @@ class _SignupPageState extends State<SignupPage> {
                     'Caste',
                     _selectedCaste,
                     _castes,
-                        (value) {
-                      setState(() {
-                        _selectedCaste = value;
-                      });
-                    },
+                        (value) => setState(() => _selectedCaste = value),
                   ),
                   const SizedBox(height: 10),
                   _buildDropdown(
                     'Disability',
                     _selectedDisability,
                     _disabilityOptions,
-                        (value) {
-                      setState(() {
-                        _selectedDisability = value;
-                      });
-                    },
+                        (value) => setState(() => _selectedDisability = value),
                   ),
                   const SizedBox(height: 20),
                   _buildTextFormField(
@@ -297,7 +374,9 @@ class _SignupPageState extends State<SignupPage> {
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const LoginPage()),
+                        MaterialPageRoute(
+                          builder: (context) => const LoginPage(),
+                        ),
                       );
                     },
                     child: const Text('Already have an account? Login'),
@@ -311,69 +390,46 @@ class _SignupPageState extends State<SignupPage> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          color: appPrimaryColor,
-        ),
+  Widget _buildSectionTitle(String title) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8.0),
+    child: Text(
+      title,
+      style: const TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+        color: appPrimaryColor,
       ),
-    );
-  }
+    ),
+  );
 
-  Widget _buildGenderRadioButtons() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Gender',
-          style: TextStyle(fontWeight: FontWeight.bold, color: appPrimaryColor),
-        ),
-        RadioListTile<String>(
-          title: const Text('Male'),
-          value: 'Male',
-          groupValue: _selectedGender,
-          onChanged: (value) {
-            setState(() {
-              _selectedGender = value;
-            });
-          },
-        ),
-        RadioListTile<String>(
-          title: const Text('Female'),
-          value: 'Female',
-          groupValue: _selectedGender,
-          onChanged: (value) {
-            setState(() {
-              _selectedGender = value;
-            });
-          },
-        ),
-        RadioListTile<String>(
-          title: const Text('Other'),
-          value: 'Other',
-          groupValue: _selectedGender,
-          onChanged: (value) {
-            setState(() {
-              _selectedGender = value;
-            });
-          },
-        ),
-        if (_selectedGender == null)
-          const Padding(
-            padding: EdgeInsets.only(left: 12.0),
-            child: Text(
-              'Please select a gender',
-              style: TextStyle(color: Colors.red, fontSize: 12),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget _buildGenderRadioButtons() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text(
+        'Gender',
+        style:
+        TextStyle(fontWeight: FontWeight.bold, color: appPrimaryColor),
+      ),
+      RadioListTile<String>(
+        title: const Text('Male'),
+        value: 'Male',
+        groupValue: _selectedGender,
+        onChanged: (value) => setState(() => _selectedGender = value),
+      ),
+      RadioListTile<String>(
+        title: const Text('Female'),
+        value: 'Female',
+        groupValue: _selectedGender,
+        onChanged: (value) => setState(() => _selectedGender = value),
+      ),
+      RadioListTile<String>(
+        title: const Text('Other'),
+        value: 'Other',
+        groupValue: _selectedGender,
+        onChanged: (value) => setState(() => _selectedGender = value),
+      ),
+    ],
+  );
 
   Widget _buildTextFormField({
     required TextEditingController controller,
@@ -381,79 +437,77 @@ class _SignupPageState extends State<SignupPage> {
     TextInputType keyboardType = TextInputType.text,
     bool obscureText = false,
     String? Function(String?)? validator,
-  }) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      obscureText: obscureText,
-      decoration: InputDecoration(
-        labelText: labelText,
-        labelStyle: const TextStyle(color: appPrimaryColor),
-        enabledBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: appPrimaryColor, width: 1.0),
+  }) =>
+      TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        obscureText: obscureText,
+        decoration: InputDecoration(
+          labelText: labelText,
+          labelStyle: const TextStyle(color: appPrimaryColor),
+          enabledBorder: const OutlineInputBorder(
+            borderSide: BorderSide(color: appPrimaryColor, width: 1.0),
+          ),
+          focusedBorder: const OutlineInputBorder(
+            borderSide: BorderSide(color: appPrimaryColor, width: 2.0),
+          ),
+          border: const OutlineInputBorder(),
+          hintStyle: const TextStyle(color: appPrimaryColor),
         ),
-        focusedBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: appPrimaryColor, width: 2.0),
-        ),
-        border: const OutlineInputBorder(),
-        hintStyle: const TextStyle(color: appPrimaryColor),
-      ),
-      cursorColor: appPrimaryColor,
-      validator: validator,
-    );
-  }
+        cursorColor: appPrimaryColor,
+        validator: validator,
+      );
 
-  Widget _buildDropdown(String label, String? selectedValue, List<String> items, ValueChanged<String?> onChanged) {
-    return DropdownButtonFormField<String>(
-      value: selectedValue,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: appPrimaryColor),
-        enabledBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: appPrimaryColor, width: 1.0),
+  Widget _buildDropdown(
+      String label,
+      String? selectedValue,
+      List<String> items,
+      ValueChanged<String?> onChanged,
+      ) =>
+      DropdownButtonFormField<String>(
+        value: selectedValue,
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: const TextStyle(color: appPrimaryColor),
+          enabledBorder: const OutlineInputBorder(
+            borderSide: BorderSide(color: appPrimaryColor, width: 1.0),
+          ),
+          focusedBorder: const OutlineInputBorder(
+            borderSide: BorderSide(color: appPrimaryColor, width: 2.0),
+          ),
+          border: const OutlineInputBorder(),
         ),
-        focusedBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: appPrimaryColor, width: 2.0),
-        ),
-        border: const OutlineInputBorder(),
-      ),
-      items: items.map((String value) {
-        return DropdownMenuItem<String>(
-          value: value,
-          child: Text(value),
-        );
-      }).toList(),
-      onChanged: onChanged,
-      validator: (value) {
-        if (value == null) {
-          return 'Please select a $label';
-        }
-        return null;
-      },
-    );
-  }
+        items: items
+            .map((String value) =>
+            DropdownMenuItem<String>(value: value, child: Text(value)))
+            .toList(),
+        onChanged: onChanged,
+        validator: (value) => value == null ? 'Please select a $label' : null,
+      );
 
-  Widget _buildOptionalDropdown(String label, String? selectedValue, List<String> items, ValueChanged<String?> onChanged) {
-    return DropdownButtonFormField<String>(
-      value: selectedValue,
-      decoration: InputDecoration(
-        labelText: '$label (Optional)',
-        labelStyle: const TextStyle(color: appPrimaryColor),
-        enabledBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: appPrimaryColor, width: 1.0),
+  Widget _buildOptionalDropdown(
+      String label,
+      String? selectedValue,
+      List<String> items,
+      ValueChanged<String?> onChanged,
+      ) =>
+      DropdownButtonFormField<String>(
+        value: selectedValue,
+        decoration: InputDecoration(
+          labelText: '$label (Optional)',
+          labelStyle: const TextStyle(color: appPrimaryColor),
+          enabledBorder: const OutlineInputBorder(
+            borderSide: BorderSide(color: appPrimaryColor, width: 1.0),
+          ),
+          focusedBorder: const OutlineInputBorder(
+            borderSide: BorderSide(color: appPrimaryColor, width: 2.0),
+          ),
+          border: const OutlineInputBorder(),
         ),
-        focusedBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: appPrimaryColor, width: 2.0),
-        ),
-        border: const OutlineInputBorder(),
-      ),
-      items: items.map((String value) {
-        return DropdownMenuItem<String>(
-          value: value,
-          child: Text(value),
-        );
-      }).toList(),
-      onChanged: onChanged,
-    );
-  }
+        items: items
+            .map((String value) =>
+            DropdownMenuItem<String>(value: value, child: Text(value)))
+            .toList(),
+        onChanged: onChanged,
+      );
 }

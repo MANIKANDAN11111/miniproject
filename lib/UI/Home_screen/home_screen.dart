@@ -346,6 +346,7 @@ class HomeScreenViewState extends State<HomeScreenView> {
       child: Scaffold(
         // backgroundColor: scaffoldBackgroundColor,
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           backgroundColor: appPrimaryColor,
           title: const Text(
             'Benefit Detection and Awareness',
