@@ -184,7 +184,7 @@ class _SignupPageState extends State<SignupPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Benefit Detection and Awareness',
+          'Schemes Detection and Awareness',
           style: TextStyle(
             fontFamily: 'Times new Roman',
             fontWeight: FontWeight.bold,

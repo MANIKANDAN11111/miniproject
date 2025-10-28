@@ -287,14 +287,19 @@ class SchemeCard extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 const SizedBox(width: 10),
+
                 Expanded(
+
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      // Handle the "Apply" button action here, e.g., open a web link
+
                     },
+
                     icon: const Icon(Icons.public, color: Colors.white),
                     label: const Text('Apply'),
+
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue.shade800,
                       foregroundColor: Colors.white,

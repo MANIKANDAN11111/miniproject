@@ -349,7 +349,7 @@ class HomeScreenViewState extends State<HomeScreenView> {
           automaticallyImplyLeading: false,
           backgroundColor: appPrimaryColor,
           title: const Text(
-            'Benefit Detection and Awareness',
+            'Schemes Detection and Awareness',
             style: TextStyle(
               fontFamily: 'Times New Roman',
               fontSize: 16,

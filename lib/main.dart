@@ -56,10 +56,12 @@ class _MyAppState extends State<MyApp> {
           ),
           darkTheme: ThemeData.light(),
           themeMode: ThemeMode.light,
-          builder: (context, child) {
+          builder: (context, child)
+          {
             return MediaQuery(
               data: MediaQuery.of(context)
-                  .copyWith(textScaler: const TextScaler.linear(1.0)),
+                  .copyWith(textScaler: const TextScaler.linear(1.0)
+              ),
               child: ScrollConfiguration(
                 behavior: MyBehavior(),
                 child: child!,

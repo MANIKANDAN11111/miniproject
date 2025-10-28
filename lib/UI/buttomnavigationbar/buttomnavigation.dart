@@ -4,6 +4,9 @@ import 'package:project/UI/Chatbot/chatbot.dart';
 import 'package:project/UI/Home_screen/home_screen.dart';
 import 'package:project/UI/schemes_screen/schemes.dart';
 import 'package:project/UI/Profile/profile_screen.dart';
+import 'package:project/UI/Suggest/suggest.dart';
+
+import '../Feedback/feedback.dart';
 
 class DashboardScreen extends StatefulWidget {
   // 1. Add a final variable to store the user data
@@ -23,8 +26,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<Widget> get _pages => [
     const HomeScreen(isDarkMode: false),
     const SchemesScreen(isDarkMode: false),
-    const Placeholder(),
-    const Placeholder(),
+    SuggestScreen(user: widget.user),
+    FeedbackScreen(userEmail: widget.user['email'] ?? ''),
     // 4. Pass the user data to the ProfilePage
     ProfilePage(user: widget.user),
   ];
@@ -71,8 +74,8 @@ class CustomBottomNavigationBar extends StatelessWidget {
   final List<BottomNavigationBarItem> navItems = const [
     BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
     BottomNavigationBarItem(icon: Icon(Icons.help), label: 'Schemes'),
-    BottomNavigationBarItem(icon: Icon(Icons.map), label: 'States'),
-    BottomNavigationBarItem(icon: Icon(Icons.chat), label: 'Chatbot'),
+    BottomNavigationBarItem(icon: Icon(Icons.post_add), label: 'Suggest'),
+    BottomNavigationBarItem(icon: Icon(Icons.feedback_outlined), label: 'Feedback'),
     BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
   ];
 

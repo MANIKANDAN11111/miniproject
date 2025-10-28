@@ -121,7 +121,7 @@ class SchemesScreenViewState extends State<SchemesScreenView> {
           // AppBar background color (uses appPrimaryColor in light mode)
           backgroundColor: appPrimaryColor,
           title: const Text(
-            'Benefit Detection and Awareness',
+            'Schemes Detection and Awareness',
             style: TextStyle(
               fontFamily: 'Times New Roman',
               fontSize: 16,

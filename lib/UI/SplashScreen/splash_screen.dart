@@ -78,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       if (status == AnimationStatus.completed) {
         _contentFadeController.forward();
         callApis().then((_) {
-          Timer(const Duration(milliseconds: 1000), () => onSplashFinished());
+          Timer(const Duration(milliseconds: 5000), () => onSplashFinished());
         });
       }
     });
@@ -103,7 +103,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                   ),
                   const SizedBox(height: 30),
                   const Text(
-                    "CITIZEN",
+                    "SCHEMES",
                     style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
@@ -112,7 +112,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                     ),
                   ),
                   const Text(
-                    "BENEFITS",
+                    "DETECTION",
                     style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,

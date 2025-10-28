@@ -5,8 +5,8 @@ import 'package:project/UI/Saved_Schemes/saved.dart';
 import 'package:project/UI/Signup%20and%20login/login.dart';
 import 'package:project/UI/Saved_Schemes/saved.dart'; // Make sure to use the correct path
 
-class ProfilePage extends StatefulWidget {
-  // 1. Store the user data
+class ProfilePage extends StatefulWidget
+{
   final Map<String, dynamic> user;
   // 2. Update the constructor to receive the user data
   const ProfilePage({super.key, required this.user});
@@ -23,12 +23,10 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
-    // 3. Initialize the variables from the user data passed in the constructor
     userName = widget.user['fullName'] ?? 'N/A';
     userEmail = widget.user['email'] ?? 'N/A';
   }
 
-  // Function to show the logout confirmation dialog
   Future<void> _showLogoutDialog(BuildContext context) async {
     return showDialog<void>(
       context: context,
@@ -66,7 +64,7 @@ class _ProfilePageState extends State<ProfilePage> {
         automaticallyImplyLeading: false,
         backgroundColor: appPrimaryColor,
         title: const Text(
-          'Benefit Detection and Awareness',
+          'Schemes Detection and Awareness',
           style: TextStyle(
             fontFamily: 'Times New Roman',
             fontSize: 16,
